@@ -1,12 +1,10 @@
 package br.com.zenon;
 
-import java.io.FileInputStream;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Scanner;
+import java.util.Optional;
 
 public class TransactionIngestor {
 
@@ -18,7 +16,9 @@ public class TransactionIngestor {
             return lines.stream()
                     .skip(1)
                     .limit(1000)
-                    .map(this::parteTransaction)
+                    .map(this::parseTransaction)
+                    .filter(Optional::isPresent)
+                    .map(Optional::get)
                     .toList();
         } catch (Exception ex) {
             throw new RuntimeException("Erro ao ler o arquivo: " + filename, ex);
@@ -26,50 +26,29 @@ public class TransactionIngestor {
         }
     }
 
-    public List<Transaction> readOldSchool(String filename) {
-        ArrayList<Transaction> transactions = new ArrayList<>();
+    private Optional<Transaction> parseTransaction(String line) {
+        try {
+            String[] chunks = line.split(",");
+            int step = Integer.parseInt(chunks[0]);
+            TransactionType type = TransactionType.valueOf(chunks[1]);
 
-        try (FileInputStream fis = new FileInputStream(filename);
-             Scanner scanner = new Scanner(fis)) {
-            int lineCount = 0;
+            if (chunks[2] == null || chunks[2].trim().isEmpty()) throw new IllegalArgumentException("O valor amount nao pode ser nulo ou vazio");
+            BigDecimal amount = new BigDecimal(chunks[2]);
 
-            while (scanner.hasNextLine()) {
-                String line = scanner.nextLine();
-                lineCount++;
+            boolean isFraud = Boolean.parseBoolean(chunks[9]);
+            boolean isFlaggedFraud = Boolean.parseBoolean(chunks[10]);
 
-                if (lineCount == 1) {
-                    continue;
-                }
 
-                if (lineCount >= 1002) {
-                    break;
-                }
+            TransactionCustomer origin = new TransactionCustomer(chunks[3], new BigDecimal(chunks[4]), new BigDecimal(chunks[5]));
+            TransactionCustomer recipient = new TransactionCustomer(chunks[6], new BigDecimal(chunks[7]), new BigDecimal(chunks[8]));
 
-                transactions.add(parteTransaction(line));
-            }
 
-        } catch (Exception e) {
-            throw new RuntimeException("Erro ao ler o arquivo: " + filename, e);
+            return Optional.of(new Transaction(step, type, amount, origin, recipient, isFraud, isFlaggedFraud));
+        }catch (Exception e){
+            System.err.println("Erro ao fazer parse: " + line + "|" + e);
+            return Optional.empty();
         }
-
-        return transactions;
     }
 
-    private Transaction parteTransaction(String line) {
-        String[] chunks = line.split(",");
-        int step = Integer.parseInt(chunks[0]);
-        TransactionType type = TransactionType.valueOf(chunks[1]);
-        BigDecimal amount = new BigDecimal(chunks[2]);
-
-        boolean isFraud = Boolean.parseBoolean(chunks[9]);
-        boolean isFlaggedFraud = Boolean.parseBoolean(chunks[10]);
-        ;
-
-        TransactionCustomer origin = new TransactionCustomer(chunks[3], new BigDecimal(chunks[4]), new BigDecimal(chunks[5]));
-        TransactionCustomer recipient = new TransactionCustomer(chunks[6], new BigDecimal(chunks[7]), new BigDecimal(chunks[8]));
-
-
-        return new Transaction(step, type, amount, origin, recipient, isFraud, isFlaggedFraud);
-    }
 
 }

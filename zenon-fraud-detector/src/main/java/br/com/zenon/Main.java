@@ -2,6 +2,7 @@ package br.com.zenon;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 
 import static br.com.zenon.TransactionType.*;
 
@@ -25,10 +26,20 @@ public class Main {
         IO.println(t1);
         IO.println(t2);
 
+        IO.println("------------------------------------");
+
         TransactionIngestor transactionIngestor = new TransactionIngestor();
         List<Transaction> transactions = transactionIngestor.read("data/PS_20174392719_1491204439457_log.csv");
 
         transactions.stream().limit(10).forEach(IO::println);
         IO.println(transactions.size());
+
+        IO.println("------------------------------------");
+
+        List<Transaction> transactionsBadData = transactionIngestor.read("data/arquivo_com_erros.csv");
+        IO.println(transactionsBadData.size());
+
+        transactionsBadData.forEach(IO::println);
+
     }
 }
