@@ -61,5 +61,36 @@ public class Main {
         Map<TransactionType, Long> fraudContByType = fraudAnalyzer.countFraudsByType();
         IO.println("Fraudes por tipo :");
         fraudContByType.forEach((type, count) -> IO.println("- %s: %d".formatted(type,count)));
+
+        IO.println("------------------------------------");
+
+ //       TransactionListRepository transactionListRepository = new TransactionListRepository(transactions);
+//        String notFoundOriginName = "C12345";
+//        transactionListRepository.findByOriginName(notFoundOriginName).ifPresentOrElse(IO::println, () -> IO.println("Origin name nao encontrado"));
+//
+//        String existingOriginName = "C1231006815";
+//        transactionListRepository.findByOriginName(existingOriginName).ifPresentOrElse(IO::println, () -> IO.println("Origin name nao encontrado"));
+
+        TransactionRepository transactionRepository;
+
+
+        transactionRepository = new TransactionListRepository(transactions);
+
+        long startTimeList = System.nanoTime();
+        String lastExistingOriginName = "C1868032458";
+        transactionRepository.findByOriginName(lastExistingOriginName).ifPresentOrElse(IO::println, () -> IO.println("Origin name nao encontrado"));
+        long endTimeList = System.nanoTime();
+
+        IO.println("Tempo de busca - List (ms) " + (endTimeList - startTimeList) / 1_000_000.0);
+
+
+
+        transactionRepository = new TransactionMapRepository(transactions);
+        startTimeList = System.nanoTime();
+        transactionRepository.findByOriginName(lastExistingOriginName).ifPresentOrElse(IO::println, () -> IO.println("Origin name nao encontrado"));
+        endTimeList = System.nanoTime();
+
+        IO.println("Tempo de busca - Map (ms) " + (endTimeList - startTimeList) / 1_000_000.0);
+
     }
 }
