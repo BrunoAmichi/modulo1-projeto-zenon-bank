@@ -8,6 +8,7 @@ import java.util.Optional;
 
 public class TransactionIngestor {
 
+    public static final int FRAUD_CONSTANT = 50000;
 
     public List<Transaction> read(String filename) {
         Path path = Path.of(filename);
@@ -15,7 +16,7 @@ public class TransactionIngestor {
             List<String> lines = Files.readAllLines(path);
             return lines.stream()
                     .skip(1)
-                    .limit(1000)
+                    .limit(FRAUD_CONSTANT)
                     .map(this::parseTransaction)
                     .filter(Optional::isPresent)
                     .map(Optional::get)
@@ -35,8 +36,8 @@ public class TransactionIngestor {
             if (chunks[2] == null || chunks[2].trim().isEmpty()) throw new IllegalArgumentException("O valor amount nao pode ser nulo ou vazio");
             BigDecimal amount = new BigDecimal(chunks[2]);
 
-            boolean isFraud = Boolean.parseBoolean(chunks[9]);
-            boolean isFlaggedFraud = Boolean.parseBoolean(chunks[10]);
+            boolean isFraud = "1".equals(chunks[9]);
+            boolean isFlaggedFraud = "1".equals(chunks[10]);
 
 
             TransactionCustomer origin = new TransactionCustomer(chunks[3], new BigDecimal(chunks[4]), new BigDecimal(chunks[5]));
