@@ -30,7 +30,7 @@ public class Main {
         List<Transaction> transactions = transactionIngestor.read("data/PS_20174392719_1491204439457_log.csv");
 //
 //        transactions.stream().limit(10).forEach(IO::println);
-//        IO.println(transactions.size());
+        IO.println(transactions.size());
 
 //        IO.println("------------------------------------");
 //
